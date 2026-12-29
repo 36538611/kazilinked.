@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kazi Linked — Kenya Job & Worker Directory</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 4rem;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: var(--accent); }
+    .nav-actions { display: flex; gap: 0.5rem; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 0.6rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.85rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .container { max-width: 920px; margin: 0 auto; padding: 1rem; }
+    .hero {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+    .hero p { color: var(--muted); font-size: 0.92rem; margin-bottom: 0.9rem; }
+    .search-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.92rem;
+    }
+    .search-row input { flex: 1 1 240px; }
+    .chips {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.5rem 0 0.9rem;
+      scrollbar-width: none;
+    }
+    .chip {
+      white-space: nowrap;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.82rem;
+    }
+    .chip.active { background: var(--accent); color: #052e16; border-color: transparent; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 0.85rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .phone-box {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .phone-unlocked { font-weight: 700; color: #6ee7b7; font-size: 0.95rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .pay-box {
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 0.75rem;
+      padding: 0.85rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .pay-box strong { color: #6ee7b7; }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #065f46;
+      color: #ecfdf5;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+      z-index: 80;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Kazi <span>Linked</span></div>
+    <div class="nav-actions">
+      <button class="btn-ghost" id="btnUnlocked">Unlocked (<span id="unlockedCount">0</span>)</button>
+      <button class="btn-primary" id="btnOpenPost">+ Post Listing</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Connect with Verified Workers & Employers</h1>
+      <p>Search Kenya's directory across driving, hospitality, retail, trades, and domestic work. Unlock direct numbers for <strong>50 KSH</strong> via M-Pesa.</p>
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Search by role, area (Lang'ata, Syokimau, Nairobi)..." />
+      </div>
+    </section>
+
+    <div class="chips" id="categoryChips"></div>
+    <section class="grid" id="listingsGrid"></section>
+  </main>
+
+  <!-- Payment Unlock Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <h3>Unlock Contact — 50 KSH</h3>
+      <p class="meta" id="payTargetInfo"></p>
+      <div class="pay-box">
+        <div>Method: <strong>M-Pesa (Send Money)</strong></div>
+        <div>Recipient Number: <strong>0794565119</strong></div>
+        <div>Account / Support: <strong>Robert Mose Onyiego</strong></div>
+        <div>Amount: <strong>50 KSH</strong></div>
+      </div>
+      <div class="field">
+        <label for="mpesaCodeInput">Enter M-Pesa Transaction Code (e.g. TLM8X4K2P1)</label>
+        <input id="mpesaCodeInput" type="text" placeholder="10-character M-Pesa code" maxlength="12" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelPay">Cancel</button>
+        <button class="btn-primary" id="confirmPay">Confirm 50 KSH & Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Listing Modal -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal">
+      <h3>Post Worker or Employer Listing</h3>
+      <div class="field">
+        <label for="postName">Full Name or Business</label>
+        <input id="postName" type="text" placeholder="e.g. Grace Wanjiku" />
+      </div>
+      <div class="field">
+        <label for="postRole">Role / Category</label>
+        <select id="postRole">
+          <option value="Class B Driver">Class B Driver</option>
+          <option value="House Manager">House Manager</option>
+          <option value="Electrician">Electrician</option>
+          <option value="Retail & Logistics">Retail & Logistics</option>
+          <option value="M-Pesa & Agent">M-Pesa & Agent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="postLocation">Location</label>
+        <input id="postLocation" type="text" placeholder="e.g. Lang'ata, Nairobi" />
+      </div>
+      <div class="field">
+        <label for="postPhone">Phone Number</label>
+        <input id="postPhone" type="tel" placeholder="e.g. 0712345678" />
+      </div>
+      <div class="field">
+        <label for="postBio">Short Summary</label>
+        <textarea id="postBio" rows="2" placeholder="Experience, availability, or hiring details"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelPost">Cancel</button>
+        <button class="btn-primary" id="savePost">Publish Listing</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PAYMENT_NUMBER = "0794565119";
+    const UNLOCK_FEE_KSH = 50;
+    const CATEGORIES = ["All", "Class B Driver", "House Manager", "Electrician", "Retail & Logistics", "M-Pesa & Agent"];
+
+    const DEFAULT_LISTINGS = [
+      { id: "1", name: "Brian Otieno", role: "Class B Driver", location: "Lang'ata, Nairobi", phone: "0722110099", bio: "4+ years corporate & personal driving, clean license.", verified: true },
+      { id: "2", name: "Faith Njeri", role: "House Manager", location: "Syokimau", phone: "0711445566", bio: "Experienced in childcare, meal prep, and home care.", verified: true },
+      { id: "3", name: "Kevin Mutua", role: "Electrician", location: "Dagoretti, Nairobi", phone: "0700887766", bio: "Wiring, inverter setup, and appliance repairs.", verified: false },
+      { id: "4", name: "Amina Hassan", role: "Retail & Logistics", location: "CBD, Nairobi", phone: "0733998877", bio: "Stock control, loading/off-loading, and customer service.", verified: true }
+    ];
+
+    const state = {
+      listings: JSON.parse(localStorage.getItem("kazi_linked_listings") || "null") || DEFAULT_LISTINGS,
+      unlocked: JSON.parse(localStorage.getItem("kazi_linked_unlocked") || "[]"),
+      category: "All",
+      search: "",
+      onlyUnlocked: false,
+      pendingUnlockId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveState() {
+      localStorage.setItem("kazi_linked_listings", JSON.stringify(state.listings));
+      localStorage.setItem("kazi_linked_unlocked", JSON.stringify(state.unlocked));
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function renderChips() {
+      $("categoryChips").innerHTML = CATEGORIES.map(cat =>
+        `<button class="chip ${state.category === cat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      ).join("");
+    }
+
+    function renderListings() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.listings.filter(item => {
+        const matchCat = state.category === "All" || item.role === state.category;
+        const matchSearch = !q || [item.name, item.role, item.location, item.bio].some(v => v.toLowerCase().includes(q));
+        const matchUnlocked = !state.onlyUnlocked || state.unlocked.includes(item.id);
+        return matchCat && matchSearch && matchUnlocked;
+      });
+
+      $("unlockedCount").textContent = state.unlocked.length;
+
+      if (!filtered.length) {
+        $("listingsGrid").innerHTML = `<p class="meta">No matching listings found.</p>`;
+        return;
+      }
+
+      $("listingsGrid").innerHTML = filtered.map(item => {
+        const isUnlocked = state.unlocked.includes(item.id);
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <h3>${item.name}</h3>
+                <div class="meta">${item.role} · ${item.location}</div>
+              </div>
+              ${item.verified ? `<span class="badge">Verified</span>` : ""}
+            </div>
+            <p class="meta">${item.bio}</p>
+            <div class="phone-box">
+              ${isUnlocked
+                ? `<span class="phone-unlocked">Tel: ${item.phone}</span>`
+                : `<span class="meta">Tel: 07XX XXX XXX</span>
+                   <button class="btn-primary" data-unlock="${item.id}">Unlock (${UNLOCK_FEE_KSH} KSH)</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("categoryChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      state.onlyUnlocked = false;
+      renderChips();
+      renderListings();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderListings();
+    });
+
+    $("btnUnlocked").addEventListener("click", () => {
+      state.onlyUnlocked = !state.onlyUnlocked;
+      renderListings();
+      showToast(state.onlyUnlocked ? "Showing unlocked contacts" : "Showing all listings");
+    });
+
+    $("listingsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-unlock]");
+      if (!btn) return;
+      const item = state.listings.find(x => x.id === btn.dataset.unlock);
+      if (!item) return;
+      state.pendingUnlockId = item.id;
+      $("payTargetInfo").textContent = `Unlock ${item.name} (${item.role} — ${item.location}) by sending ${UNLOCK_FEE_KSH} KSH to ${PAYMENT_NUMBER}.`;
+      $("mpesaCodeInput").value = "";
+      $("payModal").classList.add("open");
+    });
+
+    $("cancelPay").addEventListener("click", () => $("payModal").classList.remove("open"));
+
+    $("confirmPay").addEventListener("click", () => {
+      const code = $("mpesaCodeInput").value.trim().toUpperCase();
+      if (code.length < 6) {
+        showToast("Enter a valid M-Pesa transaction code");
+        return;
+      }
+      if (state.pendingUnlockId && !state.unlocked.includes(state.pendingUnlockId)) {
+        state.unlocked.push(state.pendingUnlockId);
+        saveState();
+      }
+      $("payModal").classList.remove("open");
+      renderListings();
+      showToast("Contact unlocked for 50 KSH!");
+    });
+
+    $("btnOpenPost").addEventListener("click", () => $("postModal").classList.add("open"));
+    $("cancelPost").addEventListener("click", () => $("postModal").classList.remove("open"));
+
+    $("savePost").addEventListener("click", () => {
+      const name = $("postName").value.trim();
+      const role = $("postRole").value;
+      const location = $("postLocation").value.trim();
+      const phone = $("postPhone").value.trim();
+      const bio = $("postBio").value.trim() || "Available for work.";
+      if (!name || !location || !phone) {
+        showToast("Fill in name, location, and phone");
+        return;
+      }
+      state.listings.unshift({
+        id: String(Date.now()),
+        name, role, location, phone, bio,
+        verified: false
+      });
+      saveState();
+      $("postModal").classList.remove("open");
+      $("postName").value = "";
+      $("postLocation").value = "";
+      $("postPhone").value = "";
+      $("postBio").value = "";
+      renderListings();
+      showToast("Listing published!");
+    });
+
+    renderChips();
+    renderListings();
+  </script>
+</body>
+</html>
